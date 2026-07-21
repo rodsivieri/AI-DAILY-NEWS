@@ -1,0 +1,9 @@
+# AI Daily News — {{ digest.date.isoformat() }}
+{% for article in digest.articles %}
+## {{ article.title }}
+*{{ article.source }}*{% if article.published %} — {{ article.published.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+
+{{ article.summary }}
+
+[Read more]({{ article.url }})
+{% endfor %}

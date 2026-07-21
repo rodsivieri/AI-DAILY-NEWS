@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI Daily News — {{ digest.date.isoformat() }}</title>
+</head>
+<body>
+  <h1>AI Daily News — {{ digest.date.isoformat() }}</h1>
+  {% for article in digest.articles %}
+  <article>
+    <h2><a href="{{ article.url }}">{{ article.title }}</a></h2>
+    <p><em>{{ article.source }}{% if article.published %} — {{ article.published.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}</em></p>
+    <p>{{ article.summary }}</p>
+  </article>
+  {% endfor %}
+</body>
+</html>
