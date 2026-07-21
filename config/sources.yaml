@@ -1,9 +1,8 @@
 # RSS feeds to pull articles from. Add, remove, or reorder freely —
 # each entry just needs a `name` and a feed `url`.
 #
-# These are general tech/AI feeds to get started; consider adding
-# keyword filtering (e.g. on "AI"/"artificial intelligence"/model names)
-# in fetcher.py or digest.py once you have real usage to tune against.
+# Several of these feeds are general tech, not AI-specific, so articles
+# are filtered against `keywords` below before they reach the digest.
 sources:
   - name: "TechCrunch"
     url: "https://techcrunch.com/feed/"
@@ -19,3 +18,27 @@ sources:
     url: "http://export.arxiv.org/rss/cs.AI"
   - name: "Hacker News — Front Page"
     url: "https://hnrss.org/frontpage"
+
+# An article is kept only if its title or summary contains at least one of
+# these (case-insensitive substring match). Leave the list empty to disable
+# filtering and keep every fetched article.
+keywords:
+  - "ai"
+  - "artificial intelligence"
+  - "machine learning"
+  - "deep learning"
+  - "neural network"
+  - "large language model"
+  - "llm"
+  - "genai"
+  - "generative ai"
+  - "chatbot"
+  - "openai"
+  - "anthropic"
+  - "claude"
+  - "chatgpt"
+  - "gpt-"
+  - "gemini"
+  - "copilot"
+  - "deepmind"
+  - "agentic"

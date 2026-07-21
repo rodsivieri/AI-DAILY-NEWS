@@ -52,24 +52,30 @@ together in `main.py::generate_digest`:
    feed with `feedparser` and converts entries into `Article` objects
    (`models.py`). Per-feed fetch failures are caught and logged, not raised,
    so one broken feed doesn't kill the run.
-3. **`summarizer.py`** — `summarize_articles(articles, api_key)` optionally
+3. **`filters.py`** — `filter_relevant(articles, keywords)` drops articles
+   whose title+summary don't contain any configured keyword before they reach
+   the (paid) summarization step. Matching is `\b`-word-boundary regex, not
+   plain substring — this matters because several keywords (`ai`, `llm`) are
+   short enough to false-positive inside ordinary words (`email`, `maintain`)
+   under naive substring matching. An empty keyword list disables filtering.
+4. **`summarizer.py`** — `summarize_articles(articles, api_key)` optionally
    rewrites each article's summary using the Claude API (`anthropic` SDK,
    model in `DEFAULT_MODEL`). If no API key is configured, this is a no-op
    passthrough — the pipeline works without an Anthropic key.
-4. **`digest.py`** — `build_digest(articles, for_date, max_total)` dedupes
+5. **`digest.py`** — `build_digest(articles, for_date, max_total)` dedupes
    articles by URL (stripping query strings, via `Article.dedup_key`), sorts
    newest-first, and truncates to `max_total`, producing a `Digest` object.
-5. **`render.py`** — renders a `Digest` through Jinja2 templates in
+6. **`render.py`** — renders a `Digest` through Jinja2 templates in
    `templates/`: `digest.md.j2` for the Markdown file, `digest.html` for the
    emailed HTML. **Note:** the HTML template intentionally has no `.j2`
    extension — Jinja's `select_autoescape` decides whether to autoescape based
    on the template *name's* extension, and only `digest.html` triggers HTML
    escaping. If you add more HTML templates, keep them extensionless (or
    `.html`), not `.html.j2`, or output will no longer be escaped.
-6. **`emailer.py`** — `send_digest_email(...)` sends the rendered HTML over
+7. **`emailer.py`** — `send_digest_email(...)` sends the rendered HTML over
    SMTP; it silently no-ops (returns `False`, logs) if SMTP isn't fully
    configured, mirroring the summarizer's optional-dependency pattern.
-7. **`main.py`** — CLI entry point (`argparse`): wires the stages together,
+8. **`main.py`** — CLI entry point (`argparse`): wires the stages together,
    writes the Markdown digest to disk, and optionally triggers the email
    send.
 
@@ -78,10 +84,11 @@ degrade gracefully to a no-op when unconfigured, rather than erroring — keep
 that pattern when extending them, since local dev and CI often run without
 those secrets set.
 
-Feed sources are data, not code — edit `config/sources.yaml`, not
-`fetcher.py`, to add/remove feeds. The seeded list is general tech/AI RSS
-feeds meant as a starting point; there's no keyword filtering yet, so articles
-aren't guaranteed to be AI-specific.
+Feed sources *and* the relevance keyword list are data, not code — edit
+`config/sources.yaml` (`sources:` and `keywords:` keys), not `fetcher.py` or
+`filters.py`, to change them. The seeded feed list mixes general tech and
+AI-specific sources; the keyword filter is what keeps non-AI articles (e.g.
+unrelated TechCrunch/Verge stories) out of the digest.
 
 ## CI / automation
 

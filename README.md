@@ -28,7 +28,9 @@ python -m ai_daily_news.main --date 2026-07-21 --send-email
 ```
 
 Feeds are configured in [`config/sources.yaml`](config/sources.yaml) — add,
-remove, or reorder entries there.
+remove, or reorder entries there. The same file's `keywords:` list filters
+out fetched articles that aren't AI-related before they're summarized/
+included in the digest; clear the list to disable filtering.
 
 ## Development
 

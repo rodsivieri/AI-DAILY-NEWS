@@ -37,3 +37,9 @@ def load_sources(path: Path = DEFAULT_SOURCES_PATH) -> list[dict]:
     with path.open("r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return data.get("sources", [])
+
+
+def load_keywords(path: Path = DEFAULT_SOURCES_PATH) -> list[str]:
+    with path.open("r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    return data.get("keywords", [])

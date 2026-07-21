@@ -4,10 +4,11 @@ import argparse
 import logging
 from datetime import date
 
-from .config import Settings, load_sources
+from .config import Settings, load_keywords, load_sources
 from .digest import build_digest
 from .emailer import send_digest_email
 from .fetcher import fetch_articles
+from .filters import filter_relevant
 from .render import render_html, render_markdown
 from .summarizer import summarize_articles
 
@@ -17,7 +18,9 @@ logger = logging.getLogger(__name__)
 
 def generate_digest(settings: Settings, for_date: date) -> tuple[str, str]:
     sources = load_sources(settings.sources_path)
+    keywords = load_keywords(settings.sources_path)
     articles = fetch_articles(sources, max_per_source=settings.max_articles_per_source)
+    articles = filter_relevant(articles, keywords)
     articles = summarize_articles(articles, settings.anthropic_api_key)
     digest = build_digest(articles, for_date, max_total=settings.max_articles_total)
 
